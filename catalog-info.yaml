@@ -1,0 +1,10 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: diq-gitops
+  description: Argo CD bootstrap, ApplicationSets, env release manifests, Kargo stages, and Kyverno policies
+spec:
+  type: library
+  lifecycle: experimental
+  owner: platform-team
+  system: disputeiq
