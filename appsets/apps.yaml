@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: diq-apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/disputeiq-platform/diq-gitops.git
+        revision: main
+        files:
+          - path: "envs/*/apps/*.yaml"
+  template:
+    metadata:
+      name: "{{ .env }}-{{ .name }}"
+      labels:
+        diq.io/env: "{{ .env }}"
+    spec:
+      project: "diq-{{ .env }}"
+      sources:
+        - repoURL: ghcr.io/disputeiq-platform/charts
+          chart: "{{ .name }}"
+          targetRevision: "{{ .chartVersion }}"
+          helm:
+            valueFiles:
+              - "$values/envs/{{ .env }}/values/{{ .name }}.yaml"
+        - repoURL: https://github.com/disputeiq-platform/diq-gitops.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .namespace }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

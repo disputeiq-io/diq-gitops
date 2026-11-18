@@ -1,0 +1,21 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/disputeiq-platform/diq-gateway
+  tag: "0.1.0"
+service:
+  port: 8080
+env:
+  - name: DIQ_DISPUTE_SERVICE_URL
+    value: http://diq-dispute-service.diq-apps.svc.cluster.local:8082
+  - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI
+    value: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+mesh:
+  allowedPrincipals:
+    - cluster.local/ns/istio-system/sa/disputeiq-ingress-istio

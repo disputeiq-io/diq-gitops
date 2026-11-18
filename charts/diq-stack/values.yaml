@@ -1,0 +1,6 @@
+diq-gateway:
+  replicaCount: 1
+diq-dispute-service:
+  replicaCount: 1
+diq-web:
+  replicaCount: 1

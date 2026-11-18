@@ -1,0 +1,61 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-nothing
+  namespace: diq-apps
+spec: {}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-gateway-ingress
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-gateway
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            namespaces: ["istio-system"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-dispute-service-callers
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-dispute-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-gateway
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-web-ingress
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-web
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            namespaces: ["istio-system"]

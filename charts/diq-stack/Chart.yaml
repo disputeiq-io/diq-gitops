@@ -1,0 +1,17 @@
+apiVersion: v2
+name: diq-stack
+description: Local kind demo umbrella chart for DisputeIQ walking skeleton (local dev only; staging/prod use ApplicationSets).
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+dependencies:
+  - name: diq-gateway
+    version: 0.1.0
+    repository: file://../../../diq-gateway/chart
+  - name: diq-dispute-service
+    version: 0.1.0
+    repository: file://../../../diq-dispute-service/chart
+  - name: diq-web
+    version: 0.1.0
+    repository: file://../../../diq-web/chart
