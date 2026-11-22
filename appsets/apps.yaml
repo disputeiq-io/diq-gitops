@@ -8,7 +8,7 @@ spec:
   goTemplateOptions: ["missingkey=error"]
   generators:
     - git:
-        repoURL: https://github.com/disputeiq-platform/diq-gitops.git
+        repoURL: https://github.com/disputeiq-io/diq-gitops.git
         revision: main
         files:
           - path: "envs/*/apps/*.yaml"
@@ -20,13 +20,13 @@ spec:
     spec:
       project: "diq-{{ .env }}"
       sources:
-        - repoURL: ghcr.io/disputeiq-platform/charts
+        - repoURL: ghcr.io/disputeiq-io/charts
           chart: "{{ .name }}"
           targetRevision: "{{ .chartVersion }}"
           helm:
             valueFiles:
               - "$values/envs/{{ .env }}/values/{{ .name }}.yaml"
-        - repoURL: https://github.com/disputeiq-platform/diq-gitops.git
+        - repoURL: https://github.com/disputeiq-io/diq-gitops.git
           targetRevision: main
           ref: values
       destination:

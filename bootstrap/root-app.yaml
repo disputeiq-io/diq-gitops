@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/disputeiq-platform/diq-gitops.git
+    repoURL: https://github.com/disputeiq-io/diq-gitops.git
     targetRevision: main
     path: appsets
   destination:
