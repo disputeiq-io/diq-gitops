@@ -4,6 +4,7 @@ metadata:
   name: diq-apps
   labels:
     istio.io/dataplane-mode: ambient
+    istio.io/use-waypoint: diq-apps-waypoint
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted

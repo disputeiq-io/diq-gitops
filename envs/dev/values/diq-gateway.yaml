@@ -9,8 +9,6 @@ env:
     value: dev
   - name: KEYCLOAK_JWK_SET_URI
     value: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs
-  - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI
-    value: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs
   - name: DIQ_TENANT_SERVICE_URL
     value: http://diq-tenant-service.diq-apps.svc.cluster.local:8081
   - name: DIQ_DISPUTE_SERVICE_URL
@@ -36,4 +34,5 @@ resources:
     memory: 512Mi
 mesh:
   allowedPrincipals:
-    - cluster.local/ns/istio-system/sa/disputeiq-ingress-istio
+    - cluster.local/ns/diq-apps/sa/disputeiq-ingress-istio
+    - cluster.local/ns/diq-apps/sa/diq-network-simulator

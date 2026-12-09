@@ -1,16 +1,17 @@
 # diq-gitops
 
-Argo CD GitOps bootstrap, Istio ambient mesh manifests, Gateway API routes, Strimzi Kafka cluster & topics, `ApplicationSet` definitions, environment release manifests (`dev`, `staging`, `prod`), Kargo promotion pipeline, and local 9-service umbrella Helm chart for **DisputeIQ**.
+Argo CD GitOps bootstrap, Istio ambient mesh manifests, Gateway API routes & waypoint, Strimzi Kafka cluster & topics, `ApplicationSet` definitions, environment release manifests (`dev`, `staging`, `prod`), Kargo promotion pipeline, and local 9-service umbrella Helm chart for **DisputeIQ**.
 
 ## Repository Structure
 
+- `bootstrap/projects.yaml`: Argo CD `AppProject` definitions (`diq-dev`, `diq-staging`, `diq-prod`) referenced by `appsets/apps.yaml`.
 - `bootstrap/root-app.yaml`: Argo CD App-of-Apps entrypoint (`diq-root`).
 - `platform/wave-0-crds/gateway-api-crds.yaml`: Sync wave 0 Argo CD Applications for Kubernetes Gateway API CRDs and Strimzi Kafka CRDs.
-- `platform/wave-1-operators/istio-ambient.yaml`: Istio ambient mode (`base`, `istiod`, `istio-cni`, `ztunnel`) + `diq-apps` namespace (restricted PSS + `istio.io/dataplane-mode: ambient`).
+- `platform/wave-1-operators/istio-ambient.yaml`: Istio ambient mode (`base`, `istiod`, `istio-cni`, `ztunnel`) + `diq-apps` namespace (restricted PSS, `istio.io/dataplane-mode: ambient`, `istio.io/use-waypoint: diq-apps-waypoint`).
 - `platform/wave-1-operators/strimzi-kafka-operator.yaml`: `diq-infra` namespace + Strimzi Kafka Operator Argo CD Application (sync wave 1).
-- `platform/wave-2-shared/kafka-cluster-and-topics.yaml`: Strimzi KRaft `KafkaNodePool` + `Kafka` cluster (`3.9.0`, TLS/mTLS listener on `9093`) + `KafkaTopic` CRs (`.v1` and `.dlq`).
-- `platform/wave-2-shared/gateway-api.yaml`: Gateway API `Gateway`, `HTTPRoute` (`/api/v1` -> `diq-gateway`, `/` -> `diq-web`), illustrative Istio Ambient GAMMA canary `HTTPRoute` (`90%` `diq-agent-service` / `10%` `diq-agent-service-canary`), and Keycloak `RequestAuthentication`.
-- `policies/mesh-mtls-strict.yaml`: Mesh-wide `PeerAuthentication` (`STRICT`), `allow-nothing` default-deny, and SPIFFE `AuthorizationPolicy` allow-lists for all 8 production services.
+- `platform/wave-2-shared/kafka-cluster-and-topics.yaml`: Strimzi KRaft `KafkaNodePool` + `Kafka` cluster (`3.9.0`, internal mesh-encrypted `plain` listener on `9092` and TLS/mTLS listener on `9093`) + all 14 `KafkaTopic` CRs (7 domain topics + 7 `.dlq` topics matching `TopicNames.java`).
+- `platform/wave-2-shared/gateway-api.yaml`: Gateway API `Gateway` (`disputeiq-ingress`), Istio Ambient L7 waypoint (`diq-apps-waypoint`), `HTTPRoute` (`disputeiq-routes`), GAMMA `HTTPRoute` (`diq-agent-canary`, defaulting to 100% `diq-agent-service` with a documented 90/10 canary split), and Keycloak `RequestAuthentication`.
+- `policies/mesh-mtls-strict.yaml`: Mesh-wide `PeerAuthentication` (`STRICT`) and `diq-apps` `allow-nothing` default-deny baseline. Per-service `<svc>-callers` `AuthorizationPolicy` manifests are owned by each service Helm chart via `diq-helm-library` (`mesh.allowedPrincipals` in `envs/*/values/*.yaml`) to avoid resource-ownership collisions.
 - `appsets/apps.yaml`: `ApplicationSet` scanning `envs/*/apps/*.yaml`.
 - `envs/dev/`, `envs/staging/`, `envs/prod/`: Environment release manifests (`apps/*.yaml` + `values/*.yaml`). `dev` and `staging` include all 9 services; `prod` deploys the 8 production services (excluding `diq-network-simulator`).
 - `kargo/project.yaml`, `kargo/warehouse.yaml`, `kargo/stages.yaml`: Kargo `Project`, `Warehouse`, and progressive `dev -> staging -> prod` promotion pipeline.
@@ -18,14 +19,14 @@ Argo CD GitOps bootstrap, Istio ambient mesh manifests, Gateway API routes, Stri
 
 ## Declarative Argo CD Bootstrap
 
-Apply the wave-0/1/2 platform manifests, mesh policies, and Argo CD root application:
+Apply the wave-0/1/2 platform manifests, mesh baseline policies, Argo CD `AppProject`s, and root application:
 
 ```bash
 kubectl apply -f platform/wave-0-crds/
 kubectl apply -f platform/wave-1-operators/
 kubectl apply -f platform/wave-2-shared/
 kubectl apply -f policies/mesh-mtls-strict.yaml
-kubectl apply -f bootstrap/root-app.yaml
+kubectl apply -f bootstrap/
 ```
 
 ## One-Command `diq-stack` Umbrella Helm Deployment

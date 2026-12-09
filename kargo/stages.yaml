@@ -1,3 +1,6 @@
+# Progressive promotion stages: dev -> staging -> prod.
+# Image tags in envs/<env>/values/*.yaml are promoted by Kargo; chartVersion
+# bumps in envs/<env>/apps/*.yaml are managed via Renovate/Git PRs.
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
 metadata:
@@ -23,7 +26,6 @@ spec:
               - branch: main
                 path: ./src
         - uses: yaml-update
-          as: update-images
           config:
             path: ./src/envs/dev/values/diq-gateway.yaml
             updates:

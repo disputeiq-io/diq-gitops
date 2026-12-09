@@ -21,4 +21,4 @@ resources:
     memory: 256Mi
 mesh:
   allowedPrincipals:
-    - cluster.local/ns/istio-system/sa/disputeiq-ingress-istio
+    - cluster.local/ns/diq-apps/sa/disputeiq-ingress-istio

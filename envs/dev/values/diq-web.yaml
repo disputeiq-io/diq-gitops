@@ -8,6 +8,8 @@ probes:
   startupPath: /
   livenessPath: /
   readinessPath: /
+securityContext:
+  readOnlyRootFilesystem: false
 resources:
   requests:
     cpu: 50m
@@ -17,4 +19,4 @@ resources:
     memory: 128Mi
 mesh:
   allowedPrincipals:
-    - cluster.local/ns/istio-system/sa/disputeiq-ingress-istio
+    - cluster.local/ns/diq-apps/sa/disputeiq-ingress-istio
