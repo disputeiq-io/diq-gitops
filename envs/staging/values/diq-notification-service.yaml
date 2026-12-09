@@ -1,4 +1,4 @@
-﻿replicaCount: 1
+replicaCount: 1
 image:
   repository: ghcr.io/disputeiq-io/diq-notification-service
   tag: "0.1.0"

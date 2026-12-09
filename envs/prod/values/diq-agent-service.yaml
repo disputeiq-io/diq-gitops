@@ -1,4 +1,4 @@
-﻿replicaCount: 2
+replicaCount: 2
 image:
   repository: ghcr.io/disputeiq-io/diq-agent-service
   tag: "0.1.0"

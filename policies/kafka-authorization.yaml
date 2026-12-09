@@ -10,6 +10,7 @@ spec:
       strimzi.io/kind: Kafka
   action: ALLOW
   rules:
+    # Application producers/consumers in diq-apps (mesh-encrypted plain listener)
     - from:
         - source:
             principals:
@@ -19,3 +20,19 @@ spec:
         - operation:
             ports:
               - "9092"
+    # Strimzi intra-cluster KRaft/replication, Entity Operator, and Cluster Operator
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-infra/sa/diq-kafka-kafka
+              - cluster.local/ns/diq-infra/sa/diq-kafka-entity-operator
+              - cluster.local/ns/diq-infra/sa/strimzi-cluster-operator
+      to:
+        - operation:
+            ports:
+              - "9090"
+              - "9091"
+              - "9092"
+              - "9093"
+              - "9404"
+              - "9999"
