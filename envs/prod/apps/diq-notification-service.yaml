@@ -1,0 +1,4 @@
+name: diq-notification-service
+env: prod
+namespace: diq-apps
+chartVersion: 0.1.0

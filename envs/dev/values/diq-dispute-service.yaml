@@ -5,8 +5,16 @@ image:
 service:
   port: 8082
 env:
+  - name: DIQ_ENVIRONMENT
+    value: dev
   - name: SPRING_DATASOURCE_URL
     value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/dispute_db
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+    value: diq-kafka-kafka-bootstrap.diq-infra.svc.cluster.local:9093
+  - name: DIQ_KAFKA_ENABLED
+    value: "false"
+  - name: DIQ_KAFKA_RELAY_INTERVAL_MS
+    value: "5000"
 resources:
   requests:
     cpu: 100m

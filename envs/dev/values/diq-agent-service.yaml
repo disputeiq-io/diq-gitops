@@ -1,0 +1,33 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/disputeiq-io/diq-agent-service
+  tag: "0.1.0"
+service:
+  port: 8085
+env:
+  - name: DIQ_ENVIRONMENT
+    value: dev
+  - name: SPRING_DATASOURCE_URL
+    value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/agent_db
+  - name: DIQ_KNOWLEDGE_SERVICE_URL
+    value: http://diq-knowledge-service.diq-apps.svc.cluster.local:8084
+  - name: DIQ_AGENT_DAILY_TOKEN_BUDGET
+    value: "250000"
+  - name: DIQ_AI_PROVIDER
+    value: deterministic
+  - name: DIQ_AI_BASE_URL
+    value: http://ollama.diq-infra.svc.cluster.local:11434
+  - name: DIQ_AI_MODEL
+    value: llama3.2
+  - name: DIQ_AI_TIMEOUT_SECONDS
+    value: "10"
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+mesh:
+  allowedPrincipals:
+    - cluster.local/ns/diq-apps/sa/diq-gateway

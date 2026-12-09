@@ -27,7 +27,24 @@ spec:
   rules:
     - from:
         - source:
-            namespaces: ["istio-system"]
+            principals:
+              - cluster.local/ns/istio-system/sa/disputeiq-ingress-istio
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-tenant-service-callers
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-tenant-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-gateway
 ---
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
@@ -48,6 +65,72 @@ spec:
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
+  name: diq-document-service-callers
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-document-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-gateway
+              - cluster.local/ns/diq-apps/sa/diq-agent-service
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-knowledge-service-callers
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-knowledge-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-gateway
+              - cluster.local/ns/diq-apps/sa/diq-agent-service
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-agent-service-callers
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-agent-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-gateway
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-notification-service-callers
+  namespace: diq-apps
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: diq-notification-service
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-gateway
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
   name: diq-web-ingress
   namespace: diq-apps
 spec:
@@ -58,4 +141,5 @@ spec:
   rules:
     - from:
         - source:
-            namespaces: ["istio-system"]
+            principals:
+              - cluster.local/ns/istio-system/sa/disputeiq-ingress-istio

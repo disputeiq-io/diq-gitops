@@ -1,0 +1,32 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/disputeiq-io/diq-knowledge-service
+  tag: "0.1.0"
+service:
+  port: 8084
+pdb:
+  minAvailable: 1
+env:
+  - name: DIQ_ENVIRONMENT
+    value: staging
+  - name: SPRING_DATASOURCE_URL
+    value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/knowledge_db
+  - name: DIQ_AI_EMBEDDING_PROVIDER
+    value: ollama
+  - name: DIQ_AI_EMBEDDING_BASE_URL
+    value: http://ollama.diq-infra.svc.cluster.local:11434
+  - name: DIQ_AI_EMBEDDING_MODEL
+    value: nomic-embed-text
+  - name: DIQ_AI_EMBEDDING_TIMEOUT_SECONDS
+    value: "15"
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+mesh:
+  allowedPrincipals:
+    - cluster.local/ns/diq-apps/sa/diq-gateway
+    - cluster.local/ns/diq-apps/sa/diq-agent-service

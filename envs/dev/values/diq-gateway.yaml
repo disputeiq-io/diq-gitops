@@ -5,10 +5,28 @@ image:
 service:
   port: 8080
 env:
-  - name: DIQ_DISPUTE_SERVICE_URL
-    value: http://diq-dispute-service.diq-apps.svc.cluster.local:8082
+  - name: DIQ_ENVIRONMENT
+    value: dev
+  - name: KEYCLOAK_JWK_SET_URI
+    value: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs
   - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI
     value: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs
+  - name: DIQ_TENANT_SERVICE_URL
+    value: http://diq-tenant-service.diq-apps.svc.cluster.local:8081
+  - name: DIQ_DISPUTE_SERVICE_URL
+    value: http://diq-dispute-service.diq-apps.svc.cluster.local:8082
+  - name: DIQ_DOCUMENT_SERVICE_URL
+    value: http://diq-document-service.diq-apps.svc.cluster.local:8083
+  - name: DIQ_KNOWLEDGE_SERVICE_URL
+    value: http://diq-knowledge-service.diq-apps.svc.cluster.local:8084
+  - name: DIQ_AGENT_SERVICE_URL
+    value: http://diq-agent-service.diq-apps.svc.cluster.local:8085
+  - name: DIQ_NOTIFICATION_SERVICE_URL
+    value: http://diq-notification-service.diq-apps.svc.cluster.local:8086
+  - name: DIQ_SIMULATOR_SERVICE_URL
+    value: http://diq-network-simulator.diq-apps.svc.cluster.local:8087
+  - name: DIQ_GATEWAY_RATE_LIMIT_PER_MINUTE
+    value: "2400"
 resources:
   requests:
     cpu: 100m

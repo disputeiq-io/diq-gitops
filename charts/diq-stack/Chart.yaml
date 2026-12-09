@@ -1,6 +1,6 @@
 apiVersion: v2
 name: diq-stack
-description: Local kind demo umbrella chart for DisputeIQ walking skeleton (local dev only; staging/prod use ApplicationSets).
+description: Local kind demo umbrella chart for all 9 DisputeIQ services (local dev only; staging/prod use Argo CD ApplicationSets).
 type: application
 version: 0.1.0
 appVersion: "0.1.0"
@@ -9,9 +9,27 @@ dependencies:
   - name: diq-gateway
     version: 0.1.0
     repository: file://../../../diq-gateway/chart
+  - name: diq-tenant-service
+    version: 0.1.0
+    repository: file://../../../diq-tenant-service/chart
   - name: diq-dispute-service
     version: 0.1.0
     repository: file://../../../diq-dispute-service/chart
+  - name: diq-document-service
+    version: 0.1.0
+    repository: file://../../../diq-document-service/chart
+  - name: diq-knowledge-service
+    version: 0.1.0
+    repository: file://../../../diq-knowledge-service/chart
+  - name: diq-agent-service
+    version: 0.1.0
+    repository: file://../../../diq-agent-service/chart
+  - name: diq-notification-service
+    version: 0.1.0
+    repository: file://../../../diq-notification-service/chart
+  - name: diq-network-simulator
+    version: 0.1.0
+    repository: file://../../../diq-network-simulator/chart
   - name: diq-web
     version: 0.1.0
     repository: file://../../../diq-web/chart

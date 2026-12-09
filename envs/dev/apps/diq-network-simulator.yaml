@@ -1,0 +1,4 @@
+name: diq-network-simulator
+env: dev
+namespace: diq-apps
+chartVersion: 0.1.0

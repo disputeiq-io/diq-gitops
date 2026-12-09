@@ -1,0 +1,342 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: disputeiq
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: disputeiq-services
+      sources:
+        direct: true
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitopsRepo
+          value: https://github.com/disputeiq-io/diq-gitops.git
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            checkout:
+              - branch: main
+                path: ./src
+        - uses: yaml-update
+          as: update-images
+          config:
+            path: ./src/envs/dev/values/diq-gateway.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-gateway").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-tenant-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-tenant-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-dispute-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-dispute-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-document-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-document-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-knowledge-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-knowledge-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-agent-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-agent-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-notification-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-notification-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-network-simulator.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-network-simulator").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/dev/values/diq-web.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-web").Tag) }}
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./src
+            message: "chore(gitops): promote freight ${{ ctx.freight.name }} to dev"
+        - uses: git-push
+          config:
+            path: ./src
+        - uses: argocd-update
+          config:
+            apps:
+              - name: dev-diq-gateway
+                namespace: argocd
+              - name: dev-diq-tenant-service
+                namespace: argocd
+              - name: dev-diq-dispute-service
+                namespace: argocd
+              - name: dev-diq-document-service
+                namespace: argocd
+              - name: dev-diq-knowledge-service
+                namespace: argocd
+              - name: dev-diq-agent-service
+                namespace: argocd
+              - name: dev-diq-notification-service
+                namespace: argocd
+              - name: dev-diq-network-simulator
+                namespace: argocd
+              - name: dev-diq-web
+                namespace: argocd
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: staging
+  namespace: disputeiq
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: disputeiq-services
+      sources:
+        stages:
+          - dev
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitopsRepo
+          value: https://github.com/disputeiq-io/diq-gitops.git
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            checkout:
+              - branch: main
+                path: ./src
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-gateway.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-gateway").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-tenant-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-tenant-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-dispute-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-dispute-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-document-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-document-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-knowledge-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-knowledge-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-agent-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-agent-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-notification-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-notification-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-network-simulator.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-network-simulator").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./src/envs/staging/values/diq-web.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-web").Tag) }}
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./src
+            message: "chore(gitops): promote freight ${{ ctx.freight.name }} to staging"
+        - uses: git-push
+          config:
+            path: ./src
+        - uses: argocd-update
+          config:
+            apps:
+              - name: staging-diq-gateway
+                namespace: argocd
+              - name: staging-diq-tenant-service
+                namespace: argocd
+              - name: staging-diq-dispute-service
+                namespace: argocd
+              - name: staging-diq-document-service
+                namespace: argocd
+              - name: staging-diq-knowledge-service
+                namespace: argocd
+              - name: staging-diq-agent-service
+                namespace: argocd
+              - name: staging-diq-notification-service
+                namespace: argocd
+              - name: staging-diq-network-simulator
+                namespace: argocd
+              - name: staging-diq-web
+                namespace: argocd
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: disputeiq
+spec:
+  requestedFreight:
+    - origin:
+        kind: Warehouse
+        name: disputeiq-services
+      sources:
+        stages:
+          - staging
+  promotionTemplate:
+    spec:
+      vars:
+        - name: gitopsRepo
+          value: https://github.com/disputeiq-io/diq-gitops.git
+      steps:
+        - uses: git-clone
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            checkout:
+              - branch: main
+                path: ./src
+              - branch: kargo/promote-prod-${{ ctx.freight.name }}
+                create: true
+                path: ./pr
+        - uses: git-clear
+          config:
+            path: ./pr
+        - uses: copy
+          config:
+            inPath: ./src
+            outPath: ./pr
+            ignore:
+              - .git
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-gateway.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-gateway").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-tenant-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-tenant-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-dispute-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-dispute-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-document-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-document-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-knowledge-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-knowledge-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-agent-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-agent-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-notification-service.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-notification-service").Tag) }}
+        - uses: yaml-update
+          config:
+            path: ./pr/envs/prod/values/diq-web.yaml
+            updates:
+              - key: image.tag
+                value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-web").Tag) }}
+        - uses: git-commit
+          as: commit
+          config:
+            path: ./pr
+            message: "chore(gitops): promote freight ${{ ctx.freight.name }} to prod"
+        - uses: git-push
+          config:
+            path: ./pr
+            targetBranch: kargo/promote-prod-${{ ctx.freight.name }}
+        - uses: git-open-pr
+          as: open-pr
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            sourceBranch: kargo/promote-prod-${{ ctx.freight.name }}
+            targetBranch: main
+            title: "chore(gitops): promote freight ${{ ctx.freight.name }} to prod"
+        - uses: git-wait-for-pr
+          config:
+            repoURL: ${{ vars.gitopsRepo }}
+            prNumber: ${{ outputs["open-pr"].pr.id }}
+        - uses: argocd-update
+          config:
+            apps:
+              - name: prod-diq-gateway
+                namespace: argocd
+              - name: prod-diq-tenant-service
+                namespace: argocd
+              - name: prod-diq-dispute-service
+                namespace: argocd
+              - name: prod-diq-document-service
+                namespace: argocd
+              - name: prod-diq-knowledge-service
+                namespace: argocd
+              - name: prod-diq-agent-service
+                namespace: argocd
+              - name: prod-diq-notification-service
+                namespace: argocd
+              - name: prod-diq-web
+                namespace: argocd
