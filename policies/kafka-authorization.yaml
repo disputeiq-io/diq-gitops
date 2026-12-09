@@ -1,0 +1,21 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-kafka-clients
+  namespace: diq-infra
+spec:
+  selector:
+    matchLabels:
+      strimzi.io/cluster: diq-kafka
+      strimzi.io/kind: Kafka
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-dispute-service
+              - cluster.local/ns/diq-apps/sa/diq-notification-service
+      to:
+        - operation:
+            ports:
+              - "9092"

@@ -82,9 +82,10 @@ metadata:
   name: keycloak-jwt
   namespace: diq-apps
 spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: diq-gateway
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: diq-apps-waypoint
   jwtRules:
     - issuer: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq
       jwksUri: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs

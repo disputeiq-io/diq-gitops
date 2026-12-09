@@ -1,4 +1,4 @@
-replicaCount: 2
+﻿replicaCount: 2
 image:
   repository: ghcr.io/disputeiq-io/diq-tenant-service
   tag: "0.1.0"
@@ -21,3 +21,4 @@ resources:
 mesh:
   allowedPrincipals:
     - cluster.local/ns/diq-apps/sa/diq-gateway
+    - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio

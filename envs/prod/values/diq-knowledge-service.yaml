@@ -1,4 +1,4 @@
-replicaCount: 2
+﻿replicaCount: 2
 image:
   repository: ghcr.io/disputeiq-io/diq-knowledge-service
   tag: "0.1.0"
@@ -34,3 +34,4 @@ mesh:
   allowedPrincipals:
     - cluster.local/ns/diq-apps/sa/diq-gateway
     - cluster.local/ns/diq-apps/sa/diq-agent-service
+    - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio

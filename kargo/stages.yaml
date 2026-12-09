@@ -242,81 +242,70 @@ spec:
             repoURL: ${{ vars.gitopsRepo }}
             checkout:
               - branch: main
-                path: ./src
-              - branch: kargo/promote-prod-${{ ctx.freight.name }}
-                create: true
-                path: ./pr
-        - uses: git-clear
-          config:
-            path: ./pr
-        - uses: copy
-          config:
-            inPath: ./src
-            outPath: ./pr
-            ignore:
-              - .git
+                path: ./out
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-gateway.yaml
+            path: ./out/envs/prod/values/diq-gateway.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-gateway").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-tenant-service.yaml
+            path: ./out/envs/prod/values/diq-tenant-service.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-tenant-service").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-dispute-service.yaml
+            path: ./out/envs/prod/values/diq-dispute-service.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-dispute-service").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-document-service.yaml
+            path: ./out/envs/prod/values/diq-document-service.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-document-service").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-knowledge-service.yaml
+            path: ./out/envs/prod/values/diq-knowledge-service.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-knowledge-service").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-agent-service.yaml
+            path: ./out/envs/prod/values/diq-agent-service.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-agent-service").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-notification-service.yaml
+            path: ./out/envs/prod/values/diq-notification-service.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-notification-service").Tag) }}
         - uses: yaml-update
           config:
-            path: ./pr/envs/prod/values/diq-web.yaml
+            path: ./out/envs/prod/values/diq-web.yaml
             updates:
               - key: image.tag
                 value: ${{ quote(imageFrom("ghcr.io/disputeiq-io/diq-web").Tag) }}
         - uses: git-commit
           as: commit
           config:
-            path: ./pr
+            path: ./out
             message: "chore(gitops): promote freight ${{ ctx.freight.name }} to prod"
         - uses: git-push
+          as: push-changes
           config:
-            path: ./pr
-            targetBranch: kargo/promote-prod-${{ ctx.freight.name }}
+            path: ./out
+            generateTargetBranch: true
         - uses: git-open-pr
           as: open-pr
           config:
             repoURL: ${{ vars.gitopsRepo }}
-            sourceBranch: kargo/promote-prod-${{ ctx.freight.name }}
+            sourceBranch: ${{ outputs['push-changes'].branch }}
             targetBranch: main
             title: "chore(gitops): promote freight ${{ ctx.freight.name }} to prod"
         - uses: git-wait-for-pr

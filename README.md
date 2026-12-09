@@ -12,6 +12,7 @@ Argo CD GitOps bootstrap, Istio ambient mesh manifests, Gateway API routes & way
 - `platform/wave-2-shared/kafka-cluster-and-topics.yaml`: Strimzi KRaft `KafkaNodePool` + `Kafka` cluster (`3.9.0`, internal mesh-encrypted `plain` listener on `9092` and TLS/mTLS listener on `9093`) + all 14 `KafkaTopic` CRs (7 domain topics + 7 `.dlq` topics matching `TopicNames.java`).
 - `platform/wave-2-shared/gateway-api.yaml`: Gateway API `Gateway` (`disputeiq-ingress`), Istio Ambient L7 waypoint (`diq-apps-waypoint`), `HTTPRoute` (`disputeiq-routes`), GAMMA `HTTPRoute` (`diq-agent-canary`, defaulting to 100% `diq-agent-service` with a documented 90/10 canary split), and Keycloak `RequestAuthentication`.
 - `policies/mesh-mtls-strict.yaml`: Mesh-wide `PeerAuthentication` (`STRICT`) and `diq-apps` `allow-nothing` default-deny baseline. Per-service `<svc>-callers` `AuthorizationPolicy` manifests are owned by each service Helm chart via `diq-helm-library` (`mesh.allowedPrincipals` in `envs/*/values/*.yaml`) to avoid resource-ownership collisions.
+- `policies/kafka-authorization.yaml`: `AuthorizationPolicy` (`diq-kafka-clients` in `diq-infra`) scoping TCP port `9092` to `diq-dispute-service` and `diq-notification-service`.
 - `appsets/apps.yaml`: `ApplicationSet` scanning `envs/*/apps/*.yaml`.
 - `envs/dev/`, `envs/staging/`, `envs/prod/`: Environment release manifests (`apps/*.yaml` + `values/*.yaml`). `dev` and `staging` include all 9 services; `prod` deploys the 8 production services (excluding `diq-network-simulator`).
 - `kargo/project.yaml`, `kargo/warehouse.yaml`, `kargo/stages.yaml`: Kargo `Project`, `Warehouse`, and progressive `dev -> staging -> prod` promotion pipeline.
@@ -25,7 +26,7 @@ Apply the wave-0/1/2 platform manifests, mesh baseline policies, Argo CD `AppPro
 kubectl apply -f platform/wave-0-crds/
 kubectl apply -f platform/wave-1-operators/
 kubectl apply -f platform/wave-2-shared/
-kubectl apply -f policies/mesh-mtls-strict.yaml
+kubectl apply -f policies/
 kubectl apply -f bootstrap/
 ```
 

@@ -29,6 +29,9 @@ spec:
         watchNamespaces:
           - diq-infra
           - diq-apps
+        extraEnvs:
+          - name: STRIMZI_POD_SECURITY_PROVIDER_CLASS
+            value: restricted
   destination:
     server: https://kubernetes.default.svc
     namespace: diq-infra
