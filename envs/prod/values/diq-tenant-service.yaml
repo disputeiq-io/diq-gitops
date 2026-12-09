@@ -1,0 +1,24 @@
+replicaCount: 2
+image:
+  repository: ghcr.io/disputeiq-io/diq-tenant-service
+  tag: "0.1.0"
+service:
+  port: 8081
+pdb:
+  minAvailable: 1
+env:
+  - name: DIQ_ENVIRONMENT
+    value: prod
+  - name: SPRING_DATASOURCE_URL
+    value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/tenant_db
+resources:
+  requests:
+    cpu: 300m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+mesh:
+  allowedPrincipals:
+    - cluster.local/ns/diq-apps/sa/diq-gateway
+    - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio

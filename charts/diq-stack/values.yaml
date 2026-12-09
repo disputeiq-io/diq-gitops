@@ -1,6 +1,177 @@
 diq-gateway:
   replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  env:
+    - name: DIQ_ENVIRONMENT
+      value: local
+    - name: KEYCLOAK_JWK_SET_URI
+      value: http://keycloak.diq-infra.svc.cluster.local:8080/realms/disputeiq/protocol/openid-connect/certs
+    - name: DIQ_TENANT_SERVICE_URL
+      value: http://diq-tenant-service:8081
+    - name: DIQ_DISPUTE_SERVICE_URL
+      value: http://diq-dispute-service:8082
+    - name: DIQ_DOCUMENT_SERVICE_URL
+      value: http://diq-document-service:8083
+    - name: DIQ_KNOWLEDGE_SERVICE_URL
+      value: http://diq-knowledge-service:8084
+    - name: DIQ_AGENT_SERVICE_URL
+      value: http://diq-agent-service:8085
+    - name: DIQ_NOTIFICATION_SERVICE_URL
+      value: http://diq-notification-service:8086
+    - name: DIQ_SIMULATOR_SERVICE_URL
+      value: http://diq-network-simulator:8087
+    - name: DIQ_GATEWAY_RATE_LIMIT_PER_MINUTE
+      value: "2400"
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/disputeiq-ingress-istio
+      - cluster.local/ns/diq-apps/sa/diq-network-simulator
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
+diq-tenant-service:
+  replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8081
+  env:
+    - name: SPRING_DATASOURCE_URL
+      value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/tenant_db
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
 diq-dispute-service:
   replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8082
+  env:
+    - name: SPRING_DATASOURCE_URL
+      value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/dispute_db
+    - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+      value: diq-kafka-kafka-bootstrap.diq-infra.svc.cluster.local:9092
+    - name: DIQ_KAFKA_ENABLED
+      value: "false"
+    - name: DIQ_KAFKA_RELAY_INTERVAL_MS
+      value: "5000"
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
+diq-document-service:
+  replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8083
+  env:
+    - name: SPRING_DATASOURCE_URL
+      value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/doc_db
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-agent-service
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
+diq-knowledge-service:
+  replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8084
+  env:
+    - name: SPRING_DATASOURCE_URL
+      value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/knowledge_db
+    - name: DIQ_AI_EMBEDDING_PROVIDER
+      value: deterministic
+    - name: DIQ_AI_EMBEDDING_BASE_URL
+      value: http://ollama.diq-infra.svc.cluster.local:11434
+    - name: DIQ_AI_EMBEDDING_MODEL
+      value: nomic-embed-text
+    - name: DIQ_AI_EMBEDDING_TIMEOUT_SECONDS
+      value: "10"
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-agent-service
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
+diq-agent-service:
+  replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8085
+  env:
+    - name: SPRING_DATASOURCE_URL
+      value: jdbc:postgresql://postgres.diq-infra.svc.cluster.local:5432/agent_db
+    - name: DIQ_KNOWLEDGE_SERVICE_URL
+      value: http://diq-knowledge-service:8084
+    - name: DIQ_AGENT_DAILY_TOKEN_BUDGET
+      value: "250000"
+    - name: DIQ_AI_PROVIDER
+      value: deterministic
+    - name: DIQ_AI_BASE_URL
+      value: http://ollama.diq-infra.svc.cluster.local:11434
+    - name: DIQ_AI_MODEL
+      value: llama3.2
+    - name: DIQ_AI_TIMEOUT_SECONDS
+      value: "10"
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
+diq-notification-service:
+  replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8086
+  env:
+    - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+      value: diq-kafka-kafka-bootstrap.diq-infra.svc.cluster.local:9092
+    - name: DIQ_KAFKA_ENABLED
+      value: "false"
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
+diq-network-simulator:
+  replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 8087
+  env:
+    - name: DIQ_GATEWAY_URL
+      value: http://diq-gateway:8080
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/diq-gateway
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio
+
 diq-web:
   replicaCount: 1
+  image:
+    pullPolicy: IfNotPresent
+  service:
+    port: 80
+  probes:
+    startupPath: /
+    livenessPath: /
+    readinessPath: /
+  securityContext:
+    readOnlyRootFilesystem: false
+  mesh:
+    allowedPrincipals:
+      - cluster.local/ns/diq-apps/sa/disputeiq-ingress-istio
+      - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio

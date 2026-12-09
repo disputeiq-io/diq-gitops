@@ -1,3 +1,5 @@
+# Apply bootstrap/projects.yaml alongside this root Application (`kubectl apply -f bootstrap/`)
+# so AppProjects diq-dev, diq-staging, and diq-prod exist before appsets/apps.yaml reconciles.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

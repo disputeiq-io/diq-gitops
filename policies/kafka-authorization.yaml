@@ -1,0 +1,38 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: diq-kafka-clients
+  namespace: diq-infra
+spec:
+  selector:
+    matchLabels:
+      strimzi.io/cluster: diq-kafka
+      strimzi.io/kind: Kafka
+  action: ALLOW
+  rules:
+    # Application producers/consumers in diq-apps (mesh-encrypted plain listener)
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-apps/sa/diq-dispute-service
+              - cluster.local/ns/diq-apps/sa/diq-notification-service
+      to:
+        - operation:
+            ports:
+              - "9092"
+    # Strimzi intra-cluster KRaft/replication, Entity Operator, and Cluster Operator
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/diq-infra/sa/diq-kafka-kafka
+              - cluster.local/ns/diq-infra/sa/diq-kafka-entity-operator
+              - cluster.local/ns/diq-infra/sa/strimzi-cluster-operator
+      to:
+        - operation:
+            ports:
+              - "9090"
+              - "9091"
+              - "9092"
+              - "9093"
+              - "9404"
+              - "9999"

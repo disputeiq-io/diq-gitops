@@ -1,0 +1,24 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/disputeiq-io/diq-notification-service
+  tag: "0.1.0"
+service:
+  port: 8086
+env:
+  - name: DIQ_ENVIRONMENT
+    value: staging
+  - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+    value: diq-kafka-kafka-bootstrap.diq-infra.svc.cluster.local:9092
+  - name: DIQ_KAFKA_ENABLED
+    value: "true"
+resources:
+  requests:
+    cpu: 150m
+    memory: 320Mi
+  limits:
+    cpu: 500m
+    memory: 640Mi
+mesh:
+  allowedPrincipals:
+    - cluster.local/ns/diq-apps/sa/diq-gateway
+    - cluster.local/ns/diq-apps/sa/diq-apps-waypoint-istio

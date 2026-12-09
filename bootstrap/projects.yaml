@@ -1,0 +1,77 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: diq-dev
+  namespace: argocd
+spec:
+  description: DisputeIQ development environment applications
+  sourceRepos:
+    - https://github.com/disputeiq-io/diq-gitops.git
+    - ghcr.io/disputeiq-io/charts
+  destinations:
+    - namespace: diq-apps
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ServiceAccount
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: security.istio.io
+      kind: AuthorizationPolicy
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: diq-staging
+  namespace: argocd
+spec:
+  description: DisputeIQ staging environment applications
+  sourceRepos:
+    - https://github.com/disputeiq-io/diq-gitops.git
+    - ghcr.io/disputeiq-io/charts
+  destinations:
+    - namespace: diq-apps
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ServiceAccount
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: security.istio.io
+      kind: AuthorizationPolicy
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: diq-prod
+  namespace: argocd
+spec:
+  description: DisputeIQ production environment applications
+  sourceRepos:
+    - https://github.com/disputeiq-io/diq-gitops.git
+    - ghcr.io/disputeiq-io/charts
+  destinations:
+    - namespace: diq-apps
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ServiceAccount
+    - group: ""
+      kind: Service
+    - group: apps
+      kind: Deployment
+    - group: policy
+      kind: PodDisruptionBudget
+    - group: security.istio.io
+      kind: AuthorizationPolicy

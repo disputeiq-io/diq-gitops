@@ -7,55 +7,13 @@ spec:
   mtls:
     mode: STRICT
 ---
+# Default-deny baseline in diq-apps.
+# Per-service ALLOW AuthorizationPolicies (<svc>-callers) are owned by each
+# service Helm chart via diq-helm-library (`mesh.allowedPrincipals` in
+# envs/*/values/*.yaml) to avoid Argo CD resource-ownership collisions.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
   name: allow-nothing
   namespace: diq-apps
 spec: {}
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: diq-gateway-ingress
-  namespace: diq-apps
-spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: diq-gateway
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            namespaces: ["istio-system"]
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: diq-dispute-service-callers
-  namespace: diq-apps
-spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: diq-dispute-service
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals:
-              - cluster.local/ns/diq-apps/sa/diq-gateway
----
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: diq-web-ingress
-  namespace: diq-apps
-spec:
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: diq-web
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            namespaces: ["istio-system"]
